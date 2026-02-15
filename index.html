@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beamly - Подбор репетиторов</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        beamly: {
+                            blue: '#0096FF', // Фирменный голубой цвет кнопки
+                            hover: '#007ACC', // Цвет при наведении
+                            text: '#111111',  // Цвет основного текста
+                            gray: '#F5F7F9',  // Цвет фона блоков
+                            light: '#8C8C8C', // Цвет второстепенного текста
+                            red: '#FF4D4F'    // Цвет для негативных моментов (опционально)
+                        }
+                    },
+                    boxShadow: {
+                        'header': '0 1px 2px rgba(0, 0, 0, 0.05)',
+                        'card': '0 4px 20px rgba(0, 0, 0, 0.06)',
+                        'soft': '0 10px 40px -10px rgba(0,0,0,0.05)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Плавная прокрутка */
+        html {
+            scroll-behavior: smooth;
+        }
+        /* Стили для скроллбара (опционально) */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #aaa;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased text-beamly-text bg-white">
+
+    <!-- HEADER (Фиксированная шапка) -->
+    <header class="fixed top-0 left-0 w-full bg-white z-50 border-b border-gray-100 shadow-sm transition-all duration-300">
+        <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-[80px]">
+                
+                <!-- ЛЕВАЯ ЧАСТЬ: Логотип + Меню -->
+                <div class="flex items-center gap-10">
+                    <!-- Логотип -->
+                    <a href="#" class="flex-shrink-0 flex items-center gap-2 group">
+                        <img src="https://beamly.ru/wp-content/uploads/2025/09/frame-36.svg" alt="Beamly Logo" class="h-8 w-auto">
+                        <span class="text-2xl font-bold tracking-tight text-black group-hover:text-beamly-blue transition-colors">Beamly</span>
+                    </a>
+
+                    <!-- Навигация (Скрыта на мобильных, видна на десктопе) -->
+                    <nav class="hidden lg:flex gap-8">
+                        <a href="#results" class="text-[15px] font-medium text-gray-900 hover:text-beamly-blue transition-colors">
+                            Результаты
+                        </a>
+                        <a href="#tutors" class="text-[15px] font-medium text-gray-900 hover:text-beamly-blue transition-colors flex items-center gap-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-yellow-400">
+                                <path fill-rule="evenodd" d="M14.615 1.595a.75.75 0 0 1 .359.852L12.982 9.75h7.268a.75.75 0 0 1 .548 1.262l-10.5 11.25a.75.75 0 0 1-1.272-.71l1.992-7.302H3.75a.75.75 0 0 1-.548-1.262l10.5-11.25a.75.75 0 0 1 .913-.143Z" clip-rule="evenodd" />
+                            </svg>
+                            Репетиторы
+                        </a>
+                        <a href="#prices" class="text-[15px] font-medium text-gray-900 hover:text-beamly-blue transition-colors">
+                            Стоимость
+                        </a>
+                        <a href="#faq" class="text-[15px] font-medium text-gray-900 hover:text-beamly-blue transition-colors">
+                            Вопрос-ответ
+                        </a>
+                    </nav>
+                </div>
+
+                <!-- ПРАВАЯ ЧАСТЬ: Кнопка -->
+                <div class="flex items-center gap-4">
+                    <!-- Кнопка CTA -->
+                    <button class="hidden sm:inline-flex items-center justify-center px-6 py-3 border border-transparent text-[15px] font-semibold rounded-full text-white bg-beamly-blue hover:bg-beamly-hover transition-all duration-200 shadow-lg shadow-blue-500/20 active:scale-95">
+                        Бесплатный урок
+                    </button>
+                    
+                    <!-- Гамбургер меню для мобильных -->
+                    <button class="lg:hidden p-2 text-gray-600 hover:text-gray-900">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-7 h-7">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="pt-[100px] lg:pt-[130px]">
+        
+        <!-- HERO SECTION (ГЛАВНЫЙ ЭКРАН) -->
+        <section class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 mb-20">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+                
+                <!-- ЛЕВАЯ КОЛОНКА: Текст и Оффер -->
+                <div class="flex flex-col justify-center pt-2">
+                    <!-- Тег над заголовком -->
+                    <div class="inline-flex items-center px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-medium mb-5 w-fit">
+                        Онлайн-занятия • Подбор за 15 минут • Проверенные преподаватели
+                    </div>
+
+                    <!-- Заголовок -->
+                    <h1 class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight leading-[1.15] mb-5 text-gray-900">
+                        Подберём идеального репетитора по математике за 15 минут. 
+                        <span class="text-beamly-blue block mt-1">Первый урок бесплатно</span>
+                    </h1>
+
+                    <!-- Подзаголовок -->
+                    <p class="text-lg text-gray-600 mb-8 leading-relaxed max-w-2xl">
+                        Ваш ребенок повысит оценку по математике на 1 балл уже за первый месяц обучения. Без нервов, криков и слёз над учебниками
+                    </p>
+
+                    <!-- Буллеты -->
+                    <div class="space-y-4 mb-10">
+                        <!-- Буллет 1 -->
+                        <div class="flex items-start gap-3">
+                            <div class="flex-shrink-0 mt-1">
+                                <svg class="w-5 h-5 text-beamly-blue" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                            <p class="text-[15px] text-gray-700 leading-snug">
+                                <span class="font-bold text-gray-900">Ребенок занимается сам, а вы отдыхаете:</span> 
+                                Репетитор забирает на себя всю сложность объяснений на полноценных 60-минутных уроках
+                            </p>
+                        </div>
+                        <!-- Буллет 2 -->
+                        <div class="flex items-start gap-3">
+                            <div class="flex-shrink-0 mt-1">
+                                <svg class="w-5 h-5 text-beamly-blue" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                            <p class="text-[15px] text-gray-700 leading-snug">
+                                <span class="font-bold text-gray-900">Прогресс, который видно в дневнике:</span> 
+                                Получайте ежемесячные отчеты о пройденных темах и закрытых пробелах прямо в свой мессенджер.
+                            </p>
+                        </div>
+                        <!-- Буллет 3 -->
+                        <div class="flex items-start gap-3">
+                            <div class="flex-shrink-0 mt-1">
+                                <svg class="w-5 h-5 text-beamly-blue" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                            <p class="text-[15px] text-gray-700 leading-snug">
+                                <span class="font-bold text-gray-900">Учеба в удовольствие, а не «из-под палки»:</span> 
+                                Наши репетиторы умеют заинтересовать даже тех, кто искренне ненавидит цифры
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Кнопка CTA -->
+                    <div class="mb-10">
+                        <button class="w-full sm:w-auto px-8 py-4 bg-beamly-blue hover:bg-beamly-hover text-white text-lg font-bold rounded-2xl shadow-xl shadow-blue-500/30 transition-all duration-200 transform hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2">
+                            Записаться на бесплатный урок
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.042 21.672 13.684 16.6m0 0-2.51 2.225.569-9.47 5.227 7.917-3.286-.672ZM12 2.25V4.5m5.834-1.688-1.591 1.591M6.166 2.812l1.591 1.591" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Блок доверия -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-8 border-t border-gray-100">
+                        <!-- Элемент 1 -->
+                        <div>
+                            <div class="text-lg font-extrabold text-gray-900 mb-1 leading-tight">+17% к успеваемости</div>
+                            <div class="text-[11px] text-gray-500 font-medium leading-tight">Доказано исследованием Стэнфорда</div>
+                        </div>
+                        <!-- Элемент 2 -->
+                        <div>
+                            <div class="text-lg font-extrabold text-gray-900 mb-1 leading-tight">Топ-5% репетиторов</div>
+                            <div class="text-[11px] text-gray-500 font-medium leading-tight">У нас работают только те, кто влюбляют в предмет</div>
+                        </div>
+                        <!-- Элемент 3 -->
+                        <div>
+                            <div class="text-lg font-extrabold text-gray-900 mb-1 leading-tight">Репетитор понравится</div>
+                            <div class="text-[11px] text-gray-500 font-medium leading-tight">Бесплатно заменим учителя, если не возникнет «химии»</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ПРАВАЯ КОЛОНКА: Сетка репетиторов -->
+                <div class="relative">
+                    <!-- Декоративный фон -->
+                    <div class="absolute -top-10 -right-10 w-[120%] h-[120%] bg-gradient-to-br from-blue-50 to-white rounded-full blur-3xl -z-10 opacity-60"></div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <!-- Карточка 1 -->
+                        <div class="bg-white rounded-2xl p-3 shadow-card hover:shadow-lg transition-shadow border border-gray-100/50">
+                            <div class="relative mb-3">
+                                <img src="https://images.unsplash.com/photo-1544717305-2782549b5136?w=400&h=400&fit=crop" alt="Tutor" class="w-full h-40 object-cover rounded-xl">
+                                <span class="absolute bottom-2 right-2 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></span>
+                            </div>
+                            <h3 class="font-bold text-gray-900 text-sm mb-1">Ксения Викторовна</h3>
+                            <div class="flex items-center gap-1 text-xs font-medium text-gray-500">
+                                <span class="text-yellow-400">★</span> 4.8 • 42 отзыва
+                            </div>
+                        </div>
+                        <!-- Карточка 2 -->
+                        <div class="bg-white rounded-2xl p-3 shadow-card hover:shadow-lg transition-shadow border border-gray-100/50 mt-8">
+                            <div class="relative mb-3">
+                                <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&h=400&fit=crop" alt="Tutor" class="w-full h-40 object-cover rounded-xl">
+                                <span class="absolute bottom-2 right-2 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></span>
+                            </div>
+                            <h3 class="font-bold text-gray-900 text-sm mb-1">Алексей Сергеевич</h3>
+                            <div class="flex items-center gap-1 text-xs font-medium text-gray-500">
+                                <span class="text-yellow-400">★</span> 4.8 • 95 отзывов
+                            </div>
+                        </div>
+                        <!-- Карточка 3 -->
+                        <div class="bg-white rounded-2xl p-3 shadow-card hover:shadow-lg transition-shadow border border-gray-100/50">
+                            <div class="relative mb-3">
+                                <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&h=400&fit=crop" alt="Tutor" class="w-full h-40 object-cover rounded-xl">
+                                <span class="absolute bottom-2 right-2 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></span>
+                            </div>
+                            <h3 class="font-bold text-gray-900 text-sm mb-1">Анна Сергеевна</h3>
+                            <div class="flex items-center gap-1 text-xs font-medium text-gray-500">
+                                <span class="text-yellow-400">★</span> 4.8 • 53 отзыва
+                            </div>
+                        </div>
+                        <!-- Карточка 4 -->
+                        <div class="bg-white rounded-2xl p-3 shadow-card hover:shadow-lg transition-shadow border border-gray-100/50 mt-8">
+                            <div class="relative mb-3">
+                                <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&h=400&fit=crop" alt="Tutor" class="w-full h-40 object-cover rounded-xl">
+                                <span class="absolute bottom-2 right-2 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></span>
+                            </div>
+                            <h3 class="font-bold text-gray-900 text-sm mb-1">Артём Павлович</h3>
+                            <div class="flex items-center gap-1 text-xs font-medium text-gray-500">
+                                <span class="text-yellow-400">★</span> 4.8 • 44 отзыва
+                            </div>
+                        </div>
+                        <!-- Карточка 5 -->
+                        <div class="bg-white rounded-2xl p-3 shadow-card hover:shadow-lg transition-shadow border border-gray-100/50">
+                            <div class="relative mb-3">
+                                <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=400&h=400&fit=crop" alt="Tutor" class="w-full h-40 object-cover rounded-xl">
+                                <span class="absolute bottom-2 right-2 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></span>
+                            </div>
+                            <h3 class="font-bold text-gray-900 text-sm mb-1">Светлана Юрьевна</h3>
+                            <div class="flex items-center gap-1 text-xs font-medium text-gray-500">
+                                <span class="text-yellow-400">★</span> 4.8 • 76 отзывов
+                            </div>
+                        </div>
+                         <!-- Карточка 6 -->
+                         <div class="bg-white rounded-2xl p-3 shadow-card hover:shadow-lg transition-shadow border border-gray-100/50 mt-8">
+                            <div class="relative mb-3">
+                                <img src="https://images.unsplash.com/photo-1598550874175-4d7112ee7f38?w=400&h=400&fit=crop" alt="Tutor" class="w-full h-40 object-cover rounded-xl">
+                                <span class="absolute bottom-2 right-2 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></span>
+                            </div>
+                            <h3 class="font-bold text-gray-900 text-sm mb-1">Ирина Павловна</h3>
+                            <div class="flex items-center gap-1 text-xs font-medium text-gray-500">
+                                <span class="text-yellow-400">★</span> 4.8 • 57 отзывов
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- БЛОК "БЫЛО-СТАЛО" (ТРАНСФОРМАЦИЯ) -->
+        <section class="bg-[#F5F7F9] py-20">
+            <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <!-- Заголовки секции -->
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-6">
+                        Хватит быть надзирателем – верните себе роль любящей мамы
+                    </h2>
+                    <p class="text-lg text-gray-600 leading-relaxed">
+                        Мы знаем, как выглядит ваш вечер сейчас: три часа слёз над дробями, крики, взаимные обиды и чувство, что вы плохой родитель. Но проблема не в вас и не в лени ребенка. Просто в знаниях накопились пробелы, которые мы поможем закрыть
+                    </p>
+                </div>
+
+                <!-- Сетка сравнения -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
+                    
+                    <!-- Колонка "СЕЙЧАС" -->
+                    <div class="space-y-6">
+                        <div class="flex items-center gap-3 mb-4 pl-2">
+                            <span class="w-2 h-2 rounded-full bg-gray-400"></span>
+                            <h3 class="text-xl font-bold text-gray-500 uppercase tracking-wide">Сейчас</h3>
+                        </div>
+
+                        <!-- Пункт 1 -->
+                        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 relative overflow-hidden group hover:shadow-md transition-shadow">
+                            <div class="absolute top-0 left-0 w-1 h-full bg-gray-300"></div>
+                            <h4 class="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 text-gray-400">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                                Ежедневные ссоры
+                            </h4>
+                            <p class="text-gray-600 leading-relaxed">
+                                Вы превращаетесь в «цербера», а ребенок закрывается и боится ваших замечаний
+                            </p>
+                        </div>
+
+                        <!-- Пункт 2 -->
+                        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 relative overflow-hidden group hover:shadow-md transition-shadow">
+                            <div class="absolute top-0 left-0 w-1 h-full bg-gray-300"></div>
+                            <h4 class="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 text-gray-400">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                                Чувство вины
+                            </h4>
+                            <p class="text-gray-600 leading-relaxed">
+                                Расстраиваетесь, что ничего не можете объяснить ребёнку
+                            </p>
+                        </div>
+
+                        <!-- Пункт 3 -->
+                        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 relative overflow-hidden group hover:shadow-md transition-shadow">
+                            <div class="absolute top-0 left-0 w-1 h-full bg-gray-300"></div>
+                            <h4 class="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 text-gray-400">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                                «Снежный ком» пробелов
+                            </h4>
+                            <p class="text-gray-600 leading-relaxed">
+                                Каждая новая тема в школе ложится на старые «дыры», вызывая у ребенка панику
+                            </p>
+                        </div>
+
+                        <!-- Пункт 4 -->
+                        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 relative overflow-hidden group hover:shadow-md transition-shadow">
+                            <div class="absolute top-0 left-0 w-1 h-full bg-gray-300"></div>
+                            <h4 class="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 text-gray-400">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                                Вечера впустую
+                            </h4>
+                            <p class="text-gray-600 leading-relaxed">
+                                Вы тратите 3 часа на домашку, которую можно сделать за 40 минут
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Колонка "С НАМИ" -->
+                    <div class="space-y-6">
+                        <div class="flex items-center gap-3 mb-4 pl-2">
+                            <span class="w-2 h-2 rounded-full bg-beamly-blue"></span>
+                            <h3 class="text-xl font-bold text-beamly-blue uppercase tracking-wide">С нами</h3>
+                        </div>
+
+                        <!-- Пункт 1 -->
+                        <div class="bg-white rounded-2xl p-6 shadow-soft border border-blue-100 relative overflow-hidden group hover:shadow-lg transition-shadow">
+                            <div class="absolute top-0 left-0 w-1 h-full bg-beamly-blue"></div>
+                            <h4 class="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 text-beamly-blue">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                                </svg>
+                                Мир в доме
+                            </h4>
+                            <p class="text-gray-600 leading-relaxed">
+                                Вы просто обнимаете ребенка и спрашиваете «как прошёл день?», а не ругаетесь из-за учёбы
+                            </p>
+                        </div>
+
+                        <!-- Пункт 2 -->
+                        <div class="bg-white rounded-2xl p-6 shadow-soft border border-blue-100 relative overflow-hidden group hover:shadow-lg transition-shadow">
+                            <div class="absolute top-0 left-0 w-1 h-full bg-beamly-blue"></div>
+                            <h4 class="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 text-beamly-blue">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                                </svg>
+                                Уверенность
+                            </h4>
+                            <p class="text-gray-600 leading-relaxed">
+                                Вы больше не мучаетесь, вспоминая школьную программу
+                            </p>
+                        </div>
+
+                        <!-- Пункт 3 -->
+                        <div class="bg-white rounded-2xl p-6 shadow-soft border border-blue-100 relative overflow-hidden group hover:shadow-lg transition-shadow">
+                            <div class="absolute top-0 left-0 w-1 h-full bg-beamly-blue"></div>
+                            <h4 class="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 text-beamly-blue">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                                </svg>
+                                Твердый фундамент
+                            </h4>
+                            <p class="text-gray-600 leading-relaxed">
+                                Мы нашли пробелы в знаниях и пошагово закрыли их индивидуальным планом обучения
+                            </p>
+                        </div>
+
+                        <!-- Пункт 4 -->
+                        <div class="bg-white rounded-2xl p-6 shadow-soft border border-blue-100 relative overflow-hidden group hover:shadow-lg transition-shadow">
+                            <div class="absolute top-0 left-0 w-1 h-full bg-beamly-blue"></div>
+                            <h4 class="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 text-beamly-blue">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                                </svg>
+                                Свободное время
+                            </h4>
+                            <p class="text-gray-600 leading-relaxed">
+                                Ребенок делает уроки сам, а ваши вечера принадлежат вам и отдыху
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- БЛОК "РЕЗУЛЬТАТЫ УЧЕНИКОВ" (КЕЙСЫ) -->
+        <section id="results" class="bg-white py-20">
+            <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <!-- Заголовок -->
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-6">
+                        От двоек к уверенности за один месяц
+                    </h2>
+                    <p class="text-lg text-gray-600 leading-relaxed">
+                        Мы не верим в «отсутствие способностей». Мы верим в правильно подобранного наставника и системный подход. Посмотрите, каких результатов добились ребята, которые пришли к нам с такой же ситуацией, как у вас
+                    </p>
+                </div>
+
+                <!-- Карточки кейсов -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+                    
+                    <!-- Кейс 1: Артём -->
+                    <div class="bg-white rounded-2xl p-8 border border-gray-100 shadow-card hover:shadow-lg transition-shadow flex flex-col h-full">
+                        <div class="mb-6">
+                            <h3 class="text-xl font-bold text-gray-900 mb-1">Артём, 5 класс</h3>
+                            <p class="text-sm font-semibold text-gray-400 uppercase tracking-wide">Ушёл стресс от школы</p>
+                        </div>
+
+                        <div class="space-y-6 flex-grow">
+                            <!-- Проблема -->
+                            <div>
+                                <h4 class="text-sm font-bold text-gray-900 mb-2 flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
+                                    С чем пришли:
+                                </h4>
+                                <p class="text-sm text-gray-600 leading-relaxed">
+                                    Снежный ком пробелов ещё с начальной школы. Домашка занимала по 3-4 часа каждый вечер, заканчиваясь слезами и криками. Оценка в дневнике: слабая 3
+                                </p>
+                            </div>
+
+                            <!-- Решение -->
+                            <div>
+                                <h4 class="text-sm font-bold text-gray-900 mb-2 flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-beamly-blue"></span>
+                                    Что сделали:
+                                </h4>
+                                <p class="text-sm text-gray-600 leading-relaxed">
+                                    Подобрали репетитора, который стал для Артёма авторитетом. Провели диагностику и выяснили, что проблема в непонимании основ деления и дробей
+                                </p>
+                            </div>
+
+                            <!-- Результат -->
+                            <div class="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                                <h4 class="text-sm font-bold text-beamly-blue mb-3 uppercase tracking-wide">Результат через 3 недели:</h4>
+                                <ul class="space-y-2.5">
+                                    <li class="flex items-start gap-2.5 text-sm text-gray-700">
+                                        <svg class="w-5 h-5 text-green-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                        <span><span class="font-bold">Оценка:</span> Твердая 4 в четверти</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5 text-sm text-gray-700">
+                                        <svg class="w-5 h-5 text-green-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                        <span><span class="font-bold">Для мамы:</span> Вечера стали свободными. Артём делает 70% домашки сам, мама только проверяет дневник</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5 text-sm text-gray-700">
+                                        <svg class="w-5 h-5 text-green-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                        <span><span class="font-bold">Для ребёнка:</span> Ушла паника перед контрольными, появилась уверенность в себе и своих знаниях</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Кейс 2: Софья -->
+                    <div class="bg-white rounded-2xl p-8 border border-gray-100 shadow-card hover:shadow-lg transition-shadow flex flex-col h-full">
+                        <div class="mb-6">
+                            <h3 class="text-xl font-bold text-gray-900 mb-1">Софья, 7 класс</h3>
+                            <p class="text-sm font-semibold text-gray-400 uppercase tracking-wide">Из гуманитария в уверенного математика</p>
+                        </div>
+
+                        <div class="space-y-6 flex-grow">
+                            <!-- Проблема -->
+                            <div>
+                                <h4 class="text-sm font-bold text-gray-900 mb-2 flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
+                                    С чем пришли:
+                                </h4>
+                                <p class="text-sm text-gray-600 leading-relaxed">
+                                    Полная потеря интереса к учёбе. Софья была уверена, что она «типичный гуманитарий» и математика ей не дана. Оценка: между 2 и 3
+                                </p>
+                            </div>
+
+                            <!-- Решение -->
+                            <div>
+                                <h4 class="text-sm font-bold text-gray-900 mb-2 flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-beamly-blue"></span>
+                                    Что сделали:
+                                </h4>
+                                <p class="text-sm text-gray-600 leading-relaxed">
+                                    Подобрали репетитора, который объясняет теорию через жизненные примеры и творческие задачи. Составили план по закрытию пробелов в геометрии
+                                </p>
+                            </div>
+
+                            <!-- Результат -->
+                            <div class="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                                <h4 class="text-sm font-bold text-beamly-blue mb-3 uppercase tracking-wide">Результат через 4 недели:</h4>
+                                <ul class="space-y-2.5">
+                                    <li class="flex items-start gap-2.5 text-sm text-gray-700">
+                                        <svg class="w-5 h-5 text-green-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                        <span><span class="font-bold">Оценка:</span> Первая 5 за самостоятельную работу за последние два года</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5 text-sm text-gray-700">
+                                        <svg class="w-5 h-5 text-green-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                        <span><span class="font-bold">Для мамы:</span> Больше никаких звонков из школы с жалобами на успеваемость</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5 text-sm text-gray-700">
+                                        <svg class="w-5 h-5 text-green-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                        <span><span class="font-bold">Для ребёнка:</span> Софья перестала считать себя «глупой». Она поняла логику предмета и перестала бояться выходить к доске</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Кейс 3: Кирилл -->
+                    <div class="bg-white rounded-2xl p-8 border border-gray-100 shadow-card hover:shadow-lg transition-shadow flex flex-col h-full">
+                        <div class="mb-6">
+                            <h3 class="text-xl font-bold text-gray-900 mb-1">Кирилл, 9 класс</h3>
+                            <p class="text-sm font-semibold text-gray-400 uppercase tracking-wide">Системная подготовка к ОГЭ без стресса</p>
+                        </div>
+
+                        <div class="space-y-6 flex-grow">
+                            <!-- Проблема -->
+                            <div>
+                                <h4 class="text-sm font-bold text-gray-900 mb-2 flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
+                                    С чем пришли:
+                                </h4>
+                                <p class="text-sm text-gray-600 leading-relaxed">
+                                    Страх завалить экзамен и не поступить в колледж. На пробниках набирал минимум баллов. Мама в постоянном стрессе
+                                </p>
+                            </div>
+
+                            <!-- Решение -->
+                            <div>
+                                <h4 class="text-sm font-bold text-gray-900 mb-2 flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-beamly-blue"></span>
+                                    Что сделали:
+                                </h4>
+                                <p class="text-sm text-gray-600 leading-relaxed">
+                                    Экспертная программа подготовки. Репетитор сфокусировался на алгоритмах решения самых сложных задач из ОГЭ
+                                </p>
+                            </div>
+
+                            <!-- Результат -->
+                            <div class="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                                <h4 class="text-sm font-bold text-beamly-blue mb-3 uppercase tracking-wide">Результат через 1,5 месяца:</h4>
+                                <ul class="space-y-2.5">
+                                    <li class="flex items-start gap-2.5 text-sm text-gray-700">
+                                        <svg class="w-5 h-5 text-green-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                        <span><span class="font-bold">Оценка:</span> Стал писать пробники на уверенную «четверку» (раньше была «тройка» с натяжкой)</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5 text-sm text-gray-700">
+                                        <svg class="w-5 h-5 text-green-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                        <span><span class="font-bold">Для мамы:</span> Спокойствие. План подготовки расписан до самого экзамена, сюрпризов не будет</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5 text-sm text-gray-700">
+                                        <svg class="w-5 h-5 text-green-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                        <span><span class="font-bold">Для ребёнка:</span> Кирилл перестал «плавать» в задачах с функциями и графиками и теперь уверен, что поступит в колледж без проблем</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Важный факт (Баннер) -->
+                <div class="bg-gradient-to-r from-blue-50 to-white rounded-2xl p-6 sm:p-8 border border-blue-100 shadow-sm flex flex-col sm:flex-row gap-6 items-start">
+                    <div class="flex-shrink-0 bg-white p-3 rounded-full shadow-sm border border-blue-50">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8 text-beamly-blue">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.001 6.001 0 00-5.304-7.525 2.153 2.153 0 01-.297-1.392 2.153 2.153 0 011.392-.297 6.001 6.001 0 007.524 5.304 2.153 2.153 0 011.392.297 2.153 2.153 0 01.297 1.392 6.001 6.001 0 00-5.304 7.525" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-bold text-gray-900 mb-2">Важный факт:</h4>
+                        <p class="text-gray-600 leading-relaxed">
+                            87% наших учеников повышают оценку минимум на 1 балл уже после 8–10 занятий, потому что мы тратим время не на зубрежку, а на понимание основ
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- БЛОК "ОТЗЫВЫ" -->
+        <section id="reviews" class="bg-white pb-20 pt-10">
+            <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <!-- Заголовок секции -->
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-12 text-left">
+                    Ваши отзывы
+                </h2>
+
+                <!-- Сетка отзывов (4 колонки как на референсе) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    
+                    <!-- Отзыв 1: Александра -->
+                    <div class="bg-[#F5F7F9] rounded-3xl p-6 h-full flex flex-col">
+                        <div class="flex items-start gap-4 mb-4">
+                            <img src="https://images.unsplash.com/photo-1554151228-14d9def656ec?w=150&h=150&fit=crop&crop=faces" alt="Александра" class="w-12 h-12 rounded-full object-cover flex-shrink-0">
+                            <div>
+                                <h3 class="font-bold text-gray-900 text-[15px] leading-tight mb-1">Александра</h3>
+                                <p class="text-xs font-bold text-gray-900 leading-tight">Сын готовится к ЕГЭ по математике</p>
+                            </div>
+                        </div>
+                        <p class="text-[13px] leading-relaxed text-gray-600">
+                            Признаюсь честно, редко оставляю где-либо отзывы, но не в этом случае. Мой сын никогда не любил математику, не в начальных классах, не в средней школе. И вот уже он в 10 классе и уже через 2 года ЕГЭ. Мы ринулись искать достойного репетитора, но нашли подходящего только здесь, в лице Анатолия. Глубоко осведомлённый в математике человек, так ещё и с приятным характером, взялся за моего сына, и вот уже 3 с лишним месяца занимается с ним подготовкой к ЕГЭ, и что главное с результатом, в виде хороших (для 10 класса) результатов по пробникам. Спасибо!!!
+                        </p>
+                    </div>
+
+                    <!-- Отзыв 2: Наталья -->
+                    <div class="bg-[#F5F7F9] rounded-3xl p-6 h-full flex flex-col">
+                        <div class="flex items-start gap-4 mb-4">
+                            <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=faces" alt="Наталья" class="w-12 h-12 rounded-full object-cover flex-shrink-0">
+                            <div>
+                                <h3 class="font-bold text-gray-900 text-[15px] leading-tight mb-1">Наталья</h3>
+                                <p class="text-xs font-bold text-gray-900 leading-tight">Сын занимается математикой</p>
+                            </div>
+                        </div>
+                        <p class="text-[13px] leading-relaxed text-gray-600">
+                            Мы в восторге от прогресса! Начинали с большими пробелами и нежеланием открывать учебник по алгебре. Сейчас, после полугода занятий с Даниилом Евгеньевичем, дочь решает задачи, которые раньше казались ей космическими, и получает первые пятерки. Видеть, как ребёнок радуется каждой такой оценке, это одно удовольствие
+                        </p>
+                    </div>
+
+                    <!-- Отзыв 3: Егор -->
+                    <div class="bg-[#F5F7F9] rounded-3xl p-6 h-full flex flex-col">
+                        <div class="flex items-start gap-4 mb-4">
+                            <img src="https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=150&h=150&fit=crop&crop=faces" alt="Егор" class="w-12 h-12 rounded-full object-cover flex-shrink-0">
+                            <div>
+                                <h3 class="font-bold text-gray-900 text-[15px] leading-tight mb-1">Егор</h3>
+                                <p class="text-xs font-bold text-gray-900 leading-tight">Готовится к ЕГЭ по математике</p>
+                            </div>
+                        </div>
+                        <p class="text-[13px] leading-relaxed text-gray-600">
+                            Весь 9 класс готовился к ОГЭ по математике с Бимли. Илья Викторович блестящий учитель! Объяснял темы с разных сторон, никогда не уставал повторять. Занятия были настолько увлекательными, что время пролетало незаметно. Сейчас готовимся к профилю по математике.
+                        </p>
+                    </div>
+
+                    <!-- Отзыв 4: Полина -->
+                    <div class="bg-[#F5F7F9] rounded-3xl p-6 h-full flex flex-col">
+                        <div class="flex items-start gap-4 mb-4">
+                            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop&crop=faces" alt="Полина" class="w-12 h-12 rounded-full object-cover flex-shrink-0">
+                            <div>
+                                <h3 class="font-bold text-gray-900 text-[15px] leading-tight mb-1">Полина</h3>
+                                <p class="text-xs font-bold text-gray-900 leading-tight">Дочь занимается математикой</p>
+                            </div>
+                        </div>
+                        <p class="text-[13px] leading-relaxed text-gray-600">
+                            С сентября ломала голову, как помочь дочери с геометрией. В школе только страх и непонимание. Здесь нам быстро подобрали хорошего репетитора. Олеся Александровна, спокойная, внимательная, смогла разложить всё по полочкам. Пробелы закрыли, теперь идём вперёд по программе. Дочь вздохнула с облегчением
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- БЛОК "ТЕХНОЛОГИЯ" (КАК МЫ ПРИДЕМ К РЕЗУЛЬТАТУ) -->
+        <section class="bg-[#F5F7F9] py-20">
+            <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <!-- Заголовок секции -->
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-6">
+                        Как мы превращаем «не хочу, не буду» в твёрдую четвёрку
+                    </h2>
+                    <p class="text-lg text-gray-600 leading-relaxed">
+                        Каждый шаг направлен на то, чтобы ребенок начал понимать предмет сам, а вы — просто наблюдали за ростом оценок в приложении
+                    </p>
+                </div>
+
+                <!-- Сетка шагов -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    
+                    <!-- Шаг 1 -->
+                    <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 hover:shadow-md transition-shadow flex flex-col h-full">
+                        <div class="mb-6">
+                            <span class="inline-block px-3 py-1 rounded-full bg-blue-100 text-beamly-blue text-sm font-bold mb-3">Шаг 1</span>
+                            <h3 class="text-2xl font-bold text-gray-900">Глубокая диагностика</h3>
+                        </div>
+                        
+                        <div class="flex-grow space-y-4 mb-6">
+                            <p class="text-gray-600">Мы не просто даем «какого-то» учителя. За 15 минут мы анализируем:</p>
+                            <ul class="space-y-2">
+                                <li class="flex items-start gap-3 text-gray-700 text-sm">
+                                    <svg class="w-5 h-5 text-beamly-blue flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    Где именно в знаниях образовались пробелы
+                                </li>
+                                <li class="flex items-start gap-3 text-gray-700 text-sm">
+                                    <svg class="w-5 h-5 text-beamly-blue flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    Темперамент ребенка. Он активный или ему нужно время подумать?
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-blue-50 rounded-xl p-5 border border-blue-100 mt-auto">
+                            <p class="text-sm text-gray-800 leading-relaxed">
+                                <span class="font-bold text-beamly-blue block mb-1">Результат для вас:</span>
+                                Мы подбираем наставника, с которым у ребенка возникнет взаимопонимание с первой минуты. Вам не нужно тратить недели на перебор анкет.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Шаг 2 -->
+                    <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 hover:shadow-md transition-shadow flex flex-col h-full">
+                        <div class="mb-6">
+                            <span class="inline-block px-3 py-1 rounded-full bg-blue-100 text-beamly-blue text-sm font-bold mb-3">Шаг 2</span>
+                            <h3 class="text-2xl font-bold text-gray-900">Индивидуальный план</h3>
+                        </div>
+                        
+                        <div class="flex-grow space-y-4 mb-6">
+                            <p class="text-gray-600">Мы не идём «по учебнику», если ребёнок застрял на какой-то теме</p>
+                            <ul class="space-y-2">
+                                <li class="flex items-start gap-3 text-gray-700 text-sm">
+                                    <svg class="w-5 h-5 text-beamly-blue flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    Составляем пошаговый план закрытия именно ваших пробелов
+                                </li>
+                                <li class="flex items-start gap-3 text-gray-700 text-sm">
+                                    <svg class="w-5 h-5 text-beamly-blue flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    Фокусируемся на том, что вызывает страх: контрольные, ОГЭ или конкретная тема (например, дроби)
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-blue-50 rounded-xl p-5 border border-blue-100 mt-auto">
+                            <p class="text-sm text-gray-800 leading-relaxed">
+                                <span class="font-bold text-beamly-blue block mb-1">Результат для вас:</span>
+                                Вы понимаете, за что платите. Каждое занятие — это шаг к цели, а не топтание на месте
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Шаг 3 -->
+                    <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 hover:shadow-md transition-shadow flex flex-col h-full">
+                        <div class="mb-6">
+                            <span class="inline-block px-3 py-1 rounded-full bg-blue-100 text-beamly-blue text-sm font-bold mb-3">Шаг 3</span>
+                            <h3 class="text-2xl font-bold text-gray-900">Живые уроки по 60 минут</h3>
+                        </div>
+                        
+                        <div class="flex-grow space-y-4 mb-6">
+                            <p class="text-gray-600">Полноценный час вместо привычных 45 минут</p>
+                            <ul class="space-y-2">
+                                <li class="flex items-start gap-3 text-gray-700 text-sm">
+                                    <svg class="w-5 h-5 text-beamly-blue flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    Это не скучная лекция. Это живой диалог, где репетитор вовлекает ребенка, объясняет на примерах из жизни и помогает тут же закрепить знания
+                                </li>
+                                <li class="flex items-start gap-3 text-gray-700 text-sm">
+                                    <svg class="w-5 h-5 text-beamly-blue flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    Мы разбираем домашку так, чтобы ребенок мог завтра сам выйти к доске без стресса
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-blue-50 rounded-xl p-5 border border-blue-100 mt-auto">
+                            <p class="text-sm text-gray-800 leading-relaxed">
+                                <span class="font-bold text-beamly-blue block mb-1">Результат для вас:</span>
+                                Ребенок заканчивает занятие с чувством «я молодец», а не с больной головой
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Шаг 4 -->
+                    <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 hover:shadow-md transition-shadow flex flex-col h-full">
+                        <div class="mb-6">
+                            <span class="inline-block px-3 py-1 rounded-full bg-blue-100 text-beamly-blue text-sm font-bold mb-3">Шаг 4</span>
+                            <h3 class="text-2xl font-bold text-gray-900">Контроль без вашего участия</h3>
+                        </div>
+                        
+                        <div class="flex-grow space-y-4 mb-6">
+                            <p class="text-gray-600">Вам больше не нужно проверять тетрадки и шпионить за ребёнком</p>
+                            <ul class="space-y-2">
+                                <li class="flex items-start gap-3 text-gray-700 text-sm">
+                                    <svg class="w-5 h-5 text-beamly-blue flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    Раз в месяц вы получаете подробный отчет: что прошли, что исправили и какой прогноз по оценкам
+                                </li>
+                                <li class="flex items-start gap-3 text-gray-700 text-sm">
+                                    <svg class="w-5 h-5 text-beamly-blue flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    Репетитор всегда на связи — он передвинет урок или решит любой вопрос за 2 минуты
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-blue-50 rounded-xl p-5 border border-blue-100 mt-auto">
+                            <p class="text-sm text-gray-800 leading-relaxed">
+                                <span class="font-bold text-beamly-blue block mb-1">Результат для вас:</span>
+                                Вы просто наслаждаетесь ролью любящей мамы, а обучение и контроль результата мы берём на себя
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- БЛОК "ЦЕНЫ" -->
+        <section id="prices" class="bg-white py-20">
+            <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-6">
+                    Цены
+                </h2>
+                <p class="text-lg text-gray-600 leading-relaxed">
+                    Здесь разместить тарифы с главной страницы
+                </p>
+            </div>
+        </section>
+
+        <!-- БЛОК "СЕРВИС" (ПОЧЕМУ ЭТО БЕЗУМНЫЙ КАЙФ) -->
+        <section class="bg-[#F5F7F9] py-20">
+            <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <!-- Заголовок секции -->
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-6">
+                        Мы возвращаем вам право на отдых, а ребёнку – уверенность
+                    </h2>
+                    <p class="text-lg text-gray-600 leading-relaxed">
+                        Beamly – это не просто подбор репетитора. Это ваш тихий спокойный вечер «под ключ»
+                    </p>
+                </div>
+
+                <!-- Сетка преимуществ -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <!-- Карточка 1 -->
+                    <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                        <h3 class="text-xl font-bold text-gray-900 mb-4">Решим любой вопрос за 3 минуты</h3>
+                        <p class="text-[15px] font-semibold text-gray-700 mb-3">
+                            Забудьте о бесконечных звонках репетиторам и подстраивании под их график
+                        </p>
+                        <p class="text-[15px] text-gray-600 leading-relaxed">
+                            Нужно изменить график занятий или просто задать вопрос? Просто напишите нам – мы решим всё за 3 минуты
+                        </p>
+                    </div>
+
+                    <!-- Карточка 2 -->
+                    <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                        <h3 class="text-xl font-bold text-gray-900 mb-4">Подбор своего репетитора за 15 минут</h3>
+                        <p class="text-[15px] font-semibold text-gray-700 mb-3">
+                            Вам больше не нужно перечитывать сотни анкет и гадать: «А этот точно нормальный?»
+                        </p>
+                        <p class="text-[15px] text-gray-600 leading-relaxed">
+                            Мы за 15 минут найдём репетитора, который подойдёт вашему ребенку по темпераменту и целям. Мы уже проверили их знания и умение общаться. Мы сэкономили вам минимум неделю поисков и нервов
+                        </p>
+                    </div>
+
+                    <!-- Карточка 3 -->
+                    <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                        <h3 class="text-xl font-bold text-gray-900 mb-4">Контроль без «шпионажа» и допросов</h3>
+                        <p class="text-[15px] font-semibold text-gray-700 mb-3">
+                            Больше не нужно спрашивать: «Ну что там по математике?», получая в ответ привычное «Нормально»
+                        </p>
+                        <p class="text-[15px] text-gray-600 leading-relaxed">
+                            Раз в неделю вы получаете отчёт о прогрессе. Вы видите, какие пробелы закрыты и какой балл в дневнике мы ждём
+                        </p>
+                    </div>
+
+                    <!-- Карточка 4 -->
+                    <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                        <h3 class="text-xl font-bold text-gray-900 mb-4">Честный час (60 минут) вместо школьных 45 минут</h3>
+                        <p class="text-[15px] font-semibold text-gray-700 mb-3">
+                            Мы не считаем каждую секунду и не обрываем ребенка на середине мысли.
+                        </p>
+                        <p class="text-[15px] text-gray-600 leading-relaxed">
+                            Полноценные 60 минут позволяют спокойно разобрать теорию и доделать домашку. В итоге домашка сделана на уроке, а не с вами на кухне в час ночи
+                        </p>
+                    </div>
+
+                    <!-- Карточка 5 (На всю ширину) -->
+                    <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 hover:shadow-md transition-shadow md:col-span-2">
+                        <h3 class="text-xl font-bold text-gray-900 mb-4">Гибкость</h3>
+                        <p class="text-[15px] font-semibold text-gray-700 mb-3">
+                            Ребенок заболел или вы уезжаете в отпуск? Учитель внезапно разонравился?
+                        </p>
+                        <p class="text-[15px] text-gray-600 leading-relaxed">
+                            Мы бесплатно заменим репетитора в любой момент. Занятия не сгорают, а просто переносятся на другого репетитора
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- Финальная фраза -->
+                <div class="mt-16 text-center">
+                    <p class="text-2xl sm:text-3xl font-bold text-beamly-blue leading-tight max-w-4xl mx-auto">
+                        С нами вы снова станете мамой, которая гордится успехами своего ребенка
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- БЛОК "FAQ" (ОТВЕТЫ НА ВОПРОСЫ) -->
+        <section id="faq" class="bg-white py-20">
+            <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-6">
+                    Ответы на частые вопросы
+                </h2>
+                <p class="text-lg text-gray-600 leading-relaxed">
+                    Здесь разместить FAQ с главной страницы
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ПОДВАЛ САЙТА (FOOTER) -->
+    <footer class="bg-[#111111] py-16 text-center">
+        <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-2xl font-bold text-white mb-4">
+                Подвал сайта
+            </h2>
+            <p class="text-gray-400">
+                Здесь подвал сайта
+            </p>
+        </div>
+    </footer>
+
+</body>
+</html>
